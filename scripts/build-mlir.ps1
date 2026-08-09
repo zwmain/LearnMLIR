@@ -8,7 +8,6 @@ if (-not (Test-Path $llvmSrc)) {
     exit 1
 }
 
-# Ensure submodule is initialized
 git -C $root submodule update --init --recursive 2>$null
 
 cmake -S $llvmSrc -B $buildDir -G Ninja `
@@ -17,6 +16,12 @@ cmake -S $llvmSrc -B $buildDir -G Ninja `
   -DLLVM_TARGETS_TO_BUILD=Native `
   -DLLVM_INCLUDE_TESTS=OFF `
   -DLLVM_INCLUDE_EXAMPLES=OFF `
-  -DLLVM_INSTALL_UTILS=ON
+  -DLLVM_INSTALL_UTILS=ON `
+  -DLLVM_ENABLE_EH=ON `
+  -DLLVM_ENABLE_RTTI=ON `
+  -DCMAKE_CXX_STANDARD=20 `
+  -DCMAKE_CXX_FLAGS="/utf-8"
 
-cmake --build $buildDir
+if ($?) {
+    cmake --build $buildDir
+}
