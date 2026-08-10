@@ -44,6 +44,12 @@ build/
 Build/
 build-*/
 
+# MLIR build outputs
+llvm-build/
+
+# Build logs
+build_*.txt
+
 # CMake generated files
 CMakeFiles/
 CMakeCache.txt
@@ -67,3 +73,5 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+.vscode/

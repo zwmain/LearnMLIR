@@ -1,0 +1,3 @@
+[submodule "3rd/llvm-project"]
+	path = 3rd/llvm-project
+	url = https://github.com/llvm/llvm-project.git
