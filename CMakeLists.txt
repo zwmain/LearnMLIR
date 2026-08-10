@@ -3,6 +3,10 @@ project(LearnMLIR LANGUAGES CXX C)
 
 set(CMAKE_CXX_STANDARD 17 CACHE STRING "C++ standard to conform to")
 
+if(MSVC)
+  add_compile_options(/utf-8)
+endif()
+
 find_package(MLIR REQUIRED CONFIG)
 find_package(LLVM REQUIRED CONFIG)
 
