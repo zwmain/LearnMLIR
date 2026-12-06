@@ -29,15 +29,27 @@ scripts\build-clang.cmd     # clang-cl + lld（更快）
 
 ### 2. 构建 Toy
 
-只编译项目本身，不编译 LLVM：
+只编译项目本身，不编译 LLVM。两种工具链任选，产物目录不同：
 
 ```bash
-.\build.cmd            # Release（等价于 scripts\build-mlir.cmd）
-.\build.cmd Debug      # 指定构建类型
+.\build.cmd                       # Release + MSVC -> build\
+.\build.cmd Release clang         # Release + clang-cl -> build-clang\
+.\build.cmd Debug                 # Debug + MSVC
+.\build.cmd Debug clang           # Debug + clang-cl
 ```
+
+也可直接调用 `scripts\build-mlir-msvc.cmd` / `scripts\build-mlir-clang.cmd`
+（`scripts\build-mlir.cmd` 是 msvc 版本的别名）。
+
+两个工具链共用 `llvm-build\` 这份 install 树：LLVM 由 clang-cl 构建，本项目可由
+MSVC 或 clang-cl 构建，二者同属 MSVC ABI（同一份 STL、同样的名字修饰与异常表布局），
+因此可以互相链接。注意 `llvm-build\` 是 Release 构建，项目的 CRT 被固定在 `/MD`
+（见 `CMakeLists.txt`），所以 Debug 构建也能链接它，同时仍保留 `/Od /Zi /RTC1`
+与完整 PDB。
 
 ### 3. 运行
 
 ```bash
-build\bin\toyc-ch1.exe 3rd/llvm-project/mlir/test/Examples/Toy/Ch1/ast.toy --emit=ast
+build\bin\toyc-ch1.exe        3rd/llvm-project/mlir/test/Examples/Toy/Ch1/ast.toy --emit=ast
+build-clang\bin\toyc-ch1.exe  3rd/llvm-project/mlir/test/Examples/Toy/Ch1/ast.toy --emit=ast
 ```
