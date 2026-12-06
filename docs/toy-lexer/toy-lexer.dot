@@ -1,0 +1,44 @@
+digraph ToyLexer {
+  rankdir=LR;
+  node [shape=circle, fixedsize=true, width=0.9, height=0.9, fontname="Helvetica"];
+  edge [fontname="Helvetica"];
+
+  // ===== States =====
+  start [shape=point, label=""];
+  S0   [label="START\n(Idle)", shape=circle];
+  S_id [label="IDENTIFIER", shape=circle];
+  S_num[label="NUMBER", shape=circle];
+  S_cmt[label="COMMENT", shape=circle];
+  eof  [label="EOF", shape=doublecircle];
+
+  // ===== Transitions =====
+  start -> S0;
+
+  // Whitespace: skip and stay in START
+  S0 -> S0 [label="whitespace\n(space/tab/nl)\nisspace()", fontsize=10];
+
+  // Identifier: [a-zA-Z][a-zA-Z0-9_]*
+  S0 -> S_id  [label="[a-zA-Z]\nisalpha()", fontsize=10];
+  S_id -> S_id [label="[a-zA-Z0-9_]\nisalnum() || '_'", fontsize=10];
+  S_id -> S0  [label="otherwise:\nemit keyword (def|var|return)\nor tok_identifier", fontsize=10, style=dashed, color=blue];
+
+  // Number: [0-9.]+
+  S0 -> S_num  [label="[0-9.]\nisdigit() || '.'", fontsize=10];
+  S_num -> S_num [label="[0-9.]\nisdigit() || '.'", fontsize=10];
+  S_num -> S0  [label="otherwise:\nemit tok_number\nstrtod()", fontsize=10, style=dashed, color=blue];
+
+  // Comment: # ... to end of line
+  S0 -> S_cmt [label="'#'", fontsize=10];
+  S_cmt -> S_cmt [label="any char except\n'\\n' '\\r' EOF", fontsize=10];
+  S_cmt -> S0 [label="'\\n' '\\r'\n(end of line)", fontsize=10];
+
+  // EOF
+  S0 -> eof  [label="EOF", fontsize=10];
+  S_cmt -> eof [label="EOF", fontsize=10];
+
+  // Single character token (any other printable char)
+  S0 -> S0 [label="other char:\nemit as its ASCII value\n(e.g. ; ( ) { } [ ] + - * < > ,)", fontsize=10, style=dashed, color=green];
+
+  { rank=same; start; S0 }
+  { rank=same; S_id; S_num; S_cmt }
+}
