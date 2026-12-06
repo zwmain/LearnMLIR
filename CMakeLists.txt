@@ -13,6 +13,29 @@ endif()
 find_package(MLIR REQUIRED CONFIG)
 find_package(LLVM REQUIRED CONFIG)
 
+# The LLVM/MLIR libraries in llvm-build are built Release, i.e. against the
+# release C runtime (/MD). MSVC's debug runtime (/MDd) defines _DEBUG and sets
+# _ITERATOR_DEBUG_LEVEL=2, which changes the ABI of std containers; linking our
+# objects against LLVM's release objects then fails with LNK2038.
+#
+# So pin the runtime library to MultiThreadedDLL for every build type. This is
+# purely an ABI choice for the third-party dependency: a Debug build still
+# compiles *our* code with /Od /Zi /RTC1 and full PDBs -- it just links the
+# release CRT, which is what LLVM requires. Debugging our own code is
+# unaffected, we simply never step into LLVM.
+#
+# Must come after find_package: LLVMConfig.cmake clears this variable.
+if(MSVC)
+  if(DEFINED CMAKE_MSVC_RUNTIME_LIBRARY AND
+     NOT CMAKE_MSVC_RUNTIME_LIBRARY STREQUAL "MultiThreadedDLL")
+    message(STATUS "Overriding CMAKE_MSVC_RUNTIME_LIBRARY="
+      "'${CMAKE_MSVC_RUNTIME_LIBRARY}' -> 'MultiThreadedDLL' "
+      "(${LLVM_PACKAGE_VERSION} in llvm-build was built ${LLVM_BUILD_TYPE})")
+  endif()
+  set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDLL" CACHE STRING
+      "MSVC runtime; pinned to /MD because LLVM is built Release" FORCE)
+endif()
+
 message(STATUS "Using MLIRConfig.cmake in: ${MLIR_DIR}")
 message(STATUS "Using LLVMConfig.cmake in: ${LLVM_DIR}")
 
