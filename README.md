@@ -17,17 +17,23 @@
 
 ## 使用流程
 
-### 1. 构建 LLVM+MLIR（首次，约 30-40 分钟）
+### 1. 构建 LLVM+MLIR（仅首次 / 升级 LLVM 时需要，约 30-40 分钟）
+
+构建目录为 `build-llvm\`，结束后自动 `cmake --install` 到 `llvm-build\`（项目只依赖这份 install 产物）。
+二选一：
 
 ```bash
-scripts\build-mlir.cmd
+scripts\build-msvc.cmd      # MSVC + Ninja
+scripts\build-clang.cmd     # clang-cl + lld（更快）
 ```
 
 ### 2. 构建 Toy
 
+只编译项目本身，不编译 LLVM：
+
 ```bash
-.\build.cmd          # Release 构建（需与 LLVM 构建类型一致）
-.\build.cmd Debug     # Debug 构建（需先在 scripts\build-mlir.cmd 中设置 CMAKE_BUILD_TYPE=Debug）
+.\build.cmd            # Release（等价于 scripts\build-mlir.cmd）
+.\build.cmd Debug      # 指定构建类型
 ```
 
 ### 3. 运行
