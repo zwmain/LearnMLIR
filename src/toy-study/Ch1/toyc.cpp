@@ -48,7 +48,7 @@ parseInputFile(llvm::StringRef filename) {
   auto buffer = fileOrErr.get()->getBuffer();
   auto lexer = std::make_unique<LexerBuffer>(buffer.begin(), buffer.end(),
                                               std::string(filename));
-  lexer->parseAllTokens();
+//   lexer->parseAllTokens();
   return lexer;
 }
 
@@ -61,7 +61,7 @@ int main(int argc, char **argv) {
 
   switch (emitAction) {
   case Action::DumpTokens:
-    lexer->dumpTokens();
+    // lexer->dumpTokens();
     return 0;
   default:
     llvm::errs() << "No action specified (parsing only?), use -emit=<action>\n";
