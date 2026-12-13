@@ -1,5 +1,4 @@
 # For a better template to copy, see examples/standalone
-include_directories(include)
 add_subdirectory(include)
 
 set(LLVM_LINK_COMPONENTS
@@ -7,16 +6,17 @@ set(LLVM_LINK_COMPONENTS
   )
 
 set(LLVM_TARGET_DEFINITIONS mlir/ToyCombine.td)
-mlir_tablegen(ToyCombine.inc -gen-rewriters)
+mlir_tablegen(ToyCombine.inc -gen-rewriters
+  EXTRA_INCLUDES "${CMAKE_CURRENT_SOURCE_DIR}/include"
+  )
 add_public_tablegen_target(ToyCh4CombineIncGen)
 
-add_toy_chapter(toyc-ch4
-  toyc.cpp
-  parser/AST.cpp
-  mlir/MLIRGen.cpp
-  mlir/Dialect.cpp
-  mlir/ShapeInferencePass.cpp
-  mlir/ToyCombine.cpp
+file(GLOB_RECURSE TOY_CH4_SRCS CONFIGURE_DEPENDS
+  "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp"
+  )
+
+add_toy_reference_chapter(toyc-ch4
+  ${TOY_CH4_SRCS}
 
   DEPENDS
   ToyCh4OpsIncGen
@@ -24,8 +24,12 @@ add_toy_chapter(toyc-ch4
   ToyCh4CombineIncGen
   )
 
-include_directories(${CMAKE_CURRENT_BINARY_DIR})
-include_directories(${CMAKE_CURRENT_BINARY_DIR}/include/)
+target_include_directories(toyc-ch4 PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}/include"
+  "${CMAKE_CURRENT_BINARY_DIR}/include"
+  "${CMAKE_CURRENT_BINARY_DIR}"
+  )
+
 target_link_libraries(toyc-ch4
   PRIVATE
     MLIRAnalysis
