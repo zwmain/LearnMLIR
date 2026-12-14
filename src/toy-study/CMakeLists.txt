@@ -8,4 +8,5 @@ macro(add_toy_study_chapter name)
 endmacro(add_toy_study_chapter name)
 
 add_subdirectory(Ch1)
+add_subdirectory(Ch2)
 
